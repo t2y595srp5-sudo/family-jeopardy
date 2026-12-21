@@ -143,7 +143,7 @@
 <body>
 <header>
   <h1>FAMILY JEOPARDY</h1>
-  <p>Christmas Edition • Scan to join on your phone!</p>
+  <p>Holiday Edition • Scan the QR to join on your phone!</p>
 </header>
 
 <div class="scoreboard" id="scoreboard"></div>
@@ -181,53 +181,53 @@
 <script>
 const categories = [
   {
-    name: "Embarrassing Memories",
+    name: "Holiday Movies",
     clues: [
-      { value: 200, q: "This family member once got stuck in a snowsuit and had to be cut out by firefighters... or maybe just dad with scissors.", a: "Who is [customize this]?" },
-      { value: 400, q: "The time someone tried to hide a bad haircut under a hat for an entire family gathering.", a: "What was the Great Hat Incident?" },
-      { value: 600, q: "When a video of this person singing in the shower went viral in the family group chat.", a: "Who is the shower singer?" },
-      { value: 800, q: "The infamous Christmas photo where everyone is crying except the dog.", a: "What is the Annual Meltdown Portrait?" },
-      { value: 1000, q: "This relative once called the wrong person by a pet name in front of the whole family.", a: "Who mixed up the nicknames?" }
+      { value: 200, q: "This 1990 film stars Macaulay Culkin as a boy left home alone to outsmart two burglars.", a: "What is Home Alone?" },
+      { value: 400, q: "Will Ferrell plays Buddy, a human raised by elves who travels to New York City.", a: "What is Elf?" },
+      { value: 600, q: "In this classic, George Bailey is shown an alternate life by his guardian angel Clarence.", a: "What is It's a Wonderful Life?" },
+      { value: 800, q: "Ralphie Parker spends the entire movie hoping for a Red Ryder BB gun.", a: "What is A Christmas Story?" },
+      { value: 1000, q: "A skeptical boy rides a magical train to the North Pole on Christmas Eve in this animated film.", a: "What is The Polar Express?" }
     ]
   },
   {
-    name: "Christmas Movies",
+    name: "Family Memories",
     clues: [
-      { value: 200, q: "This 1990 film features a boy left home alone to defend against two burglars.", a: "What is Home Alone?" },
-      { value: 400, q: "Will Ferrell plays Buddy, a human raised by elves at the North Pole.", a: "What is Elf?" },
-      { value: 600, q: "George Bailey learns the value of his life with help from angel Clarence.", a: "What is It's a Wonderful Life?" },
-      { value: 800, q: "Ralphie wants a Red Ryder BB gun more than anything in this classic.", a: "What is A Christmas Story?" },
-      { value: 1000, q: "A boy rides a magical train to the North Pole on Christmas Eve.", a: "What is The Polar Express?" }
+      { value: 200, q: "The time someone got stuck in a snowsuit and needed help getting free.", a: "Who is [family member]?" },
+      { value: 400, q: "That Christmas photo where almost everyone is crying except the dog.", a: "What is the annual meltdown picture?" },
+      { value: 600, q: "When a family video of someone singing in the shower went viral in the group chat.", a: "Who is the shower singer?" },
+      { value: 800, q: "The relative who tried to hide a terrible haircut under a hat all day.", a: "Who is the hat wearer?" },
+      { value: 1000, q: "The story everyone still laughs about involving a mistaken nickname in front of the whole family.", a: "Who mixed up the names?" }
+    ]
+  },
+  {
+    name: "Funnies",
+    clues: [
+      { value: 200, q: "This family member is famous for the worst dad jokes / mom jokes.", a: "Who is the joke teller?" },
+      { value: 400, q: "The time someone fell asleep in the middle of opening presents.", a: "Who is the nap champion?" },
+      { value: 600, q: "When the dog (or cat) stole the show and became the star of Christmas morning.", a: "What is the pet takeover?" },
+      { value: 800, q: "The relative who always says the most inappropriate thing at dinner.", a: "Who is the unfiltered one?" },
+      { value: 1000, q: "The funniest fail during a family game or outdoor activity that we still talk about.", a: "What was the legendary fail?" }
     ]
   },
   {
     name: "Sports",
     clues: [
-      { value: 200, q: "This sport involves kicking a ball into a net and is popular worldwide.", a: "What is soccer (or football)?" },
-      { value: 400, q: "In baseball, this is the name for a hit that allows the batter to reach all bases.", a: "What is a home run?" },
-      { value: 600, q: "This winter sport is featured in the Olympics with downhill and slalom events.", a: "What is skiing?" },
-      { value: 800, q: "The Super Bowl is the championship game of this American sport.", a: "What is American football?" },
-      { value: 1000, q: "This family member is known for their impressive skills (or lack thereof) in this sport. [Customize!]", a: "Who is the family athlete?" }
+      { value: 200, q: "This sport is played with a bat, ball, and bases.", a: "What is baseball?" },
+      { value: 400, q: "The championship game of the NFL is called this.", a: "What is the Super Bowl?" },
+      { value: 600, q: "This winter sport involves sliding down a hill on skis.", a: "What is skiing?" },
+      { value: 800, q: "The family member known for being the most competitive (or the worst) at sports.", a: "Who is the family athlete?" },
+      { value: 1000, q: "A memorable family sports moment, win, or hilarious loss.", a: "What is [your story]?" }
     ]
   },
   {
-    name: "Family Members",
+    name: "About the Family",
     clues: [
-      { value: 200, q: "This person is famous in the family for always being late to dinner.", a: "Who is [name]?" },
-      { value: 400, q: "The family member who makes the best cookies every Christmas.", a: "Who is the cookie queen/king?" },
+      { value: 200, q: "This person is always the last one to arrive anywhere.", a: "Who is [name]?" },
+      { value: 400, q: "The family member who makes the best holiday cookies or treats.", a: "Who is the baker?" },
       { value: 600, q: "This relative has the most embarrassing childhood story involving a costume.", a: "Who is the costume disaster?" },
-      { value: 800, q: "The one who always knows the answers to trivia and rules the game nights.", a: "Who is the family genius?" },
-      { value: 1000, q: "This person has a secret talent no one expected until recently.", a: "Who is the surprise talent?" }
-    ]
-  },
-  {
-    name: "Holiday Traditions",
-    clues: [
-      { value: 200, q: "This is left out for Santa on Christmas Eve in many homes.", a: "What are cookies and milk?" },
-      { value: 400, q: "The tradition of opening one gift on Christmas Eve.", a: "What is the early present?" },
-      { value: 600, q: "This decorative plant is often hung and used for kissing.", a: "What is mistletoe?" },
-      { value: 800, q: "The family always watches this specific movie together every year. [Customize]", a: "What is [your movie]?" },
-      { value: 1000, q: "This unique family tradition involves matching pajamas and a big breakfast.", a: "What is the Christmas morning ritual?" }
+      { value: 800, q: "The one who always knows the answers and dominates game night.", a: "Who is the family genius?" },
+      { value: 1000, q: "Someone in the family has a surprising talent no one saw coming.", a: "Who is the secret talent?" }
     ]
   }
 ];
@@ -262,14 +262,12 @@ function renderScoreboard() {
 function renderBoard() {
   const board = document.getElementById('board');
   board.innerHTML = '';
-  // Categories row
   categories.forEach(cat => {
     const div = document.createElement('div');
     div.className = 'category';
     div.textContent = cat.name;
     board.appendChild(div);
   });
-  // Clues
   for (let row = 0; row < 5; row++) {
     categories.forEach((cat, col) => {
       const clue = cat.clues[row];
