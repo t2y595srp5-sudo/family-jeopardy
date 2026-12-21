@@ -1,1 +1,357 @@
-$(cat /tmp/jeopardy.html)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Family Jeopardy</title>
+<style>
+  :root {
+    --blue: #060CE9;
+    --dark-blue: #0a0a3a;
+    --gold: #FFD700;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--dark-blue);
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--blue);
+    text-align: center;
+    padding: 1rem;
+    border-bottom: 4px solid var(--gold);
+  }
+  header h1 { font-size: 2.5rem; letter-spacing: 2px; text-shadow: 2px 2px 4px #000; }
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    flex-wrap: wrap;
+    background: #111;
+  }
+  .team {
+    background: var(--blue);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    min-width: 150px;
+    text-align: center;
+    border: 2px solid var(--gold);
+  }
+  .team input {
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-size: 1.2rem;
+    font-weight: bold;
+    width: 100%;
+    text-align: center;
+  }
+  .team .score { font-size: 1.8rem; color: var(--gold); margin-top: 0.3rem; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 1rem;
+    flex: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .category, .clue {
+    background: var(--blue);
+    border: 2px solid #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    cursor: pointer;
+    min-height: 80px;
+    transition: transform 0.1s, background 0.2s;
+    font-weight: bold;
+  }
+  .category {
+    background: #00008B;
+    font-size: 1.1rem;
+    text-transform: uppercase;
+    cursor: default;
+  }
+  .clue {
+    font-size: 1.8rem;
+    color: var(--gold);
+  }
+  .clue:hover:not(.used) { transform: scale(1.05); background: #0000CD; }
+  .clue.used { background: #222; color: #666; cursor: default; }
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.9);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal.active { display: flex; }
+  .modal-content {
+    background: var(--blue);
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 800px;
+    width: 90%;
+    text-align: center;
+    border: 4px solid var(--gold);
+  }
+  .modal-content h2 { font-size: 2rem; margin-bottom: 1rem; color: var(--gold); }
+  .modal-content p { font-size: 1.5rem; margin: 1rem 0; line-height: 1.4; }
+  .answer { display: none; color: var(--gold); font-size: 1.8rem; margin: 1rem 0; }
+  .answer.show { display: block; }
+  button {
+    background: var(--gold);
+    color: #000;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    margin: 0.5rem;
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  button:hover { background: #FFA500; }
+  .controls {
+    text-align: center;
+    padding: 1rem;
+  }
+  .qr-section {
+    text-align: center;
+    padding: 1rem;
+    background: #111;
+  }
+  #qrcode img { margin: 1rem auto; display: block; border: 4px solid var(--gold); }
+  @media (max-width: 768px) {
+    .board { grid-template-columns: 1fr; }
+    .category { font-size: 0.9rem; }
+    header h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>FAMILY JEOPARDY</h1>
+  <p>Christmas Edition • Scan to join on your phone!</p>
+</header>
+
+<div class="scoreboard" id="scoreboard"></div>
+
+<div class="board" id="board"></div>
+
+<div class="controls">
+  <button onclick="resetGame()">Reset Game</button>
+  <button onclick="showQR()">Show QR Code</button>
+</div>
+
+<div class="qr-section" id="qrSection" style="display:none;">
+  <h3>Scan to open this game on phones</h3>
+  <div id="qrcode"></div>
+  <p>Or share this link: <span id="gameUrl"></span></p>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2 id="modalCategory"></h2>
+    <p id="modalQuestion"></p>
+    <p class="answer" id="modalAnswer"></p>
+    <div>
+      <button onclick="showAnswer()">Show Answer</button>
+      <button onclick="awardPoints()">Award Points</button>
+      <button onclick="closeModal()">Close</button>
+    </div>
+    <div id="awardSection" style="display:none; margin-top:1rem;">
+      <p>Award to which team?</p>
+      <div id="teamButtons"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const categories = [
+  {
+    name: "Embarrassing Memories",
+    clues: [
+      { value: 200, q: "This family member once got stuck in a snowsuit and had to be cut out by firefighters... or maybe just dad with scissors.", a: "Who is [customize this]?" },
+      { value: 400, q: "The time someone tried to hide a bad haircut under a hat for an entire family gathering.", a: "What was the Great Hat Incident?" },
+      { value: 600, q: "When a video of this person singing in the shower went viral in the family group chat.", a: "Who is the shower singer?" },
+      { value: 800, q: "The infamous Christmas photo where everyone is crying except the dog.", a: "What is the Annual Meltdown Portrait?" },
+      { value: 1000, q: "This relative once called the wrong person by a pet name in front of the whole family.", a: "Who mixed up the nicknames?" }
+    ]
+  },
+  {
+    name: "Christmas Movies",
+    clues: [
+      { value: 200, q: "This 1990 film features a boy left home alone to defend against two burglars.", a: "What is Home Alone?" },
+      { value: 400, q: "Will Ferrell plays Buddy, a human raised by elves at the North Pole.", a: "What is Elf?" },
+      { value: 600, q: "George Bailey learns the value of his life with help from angel Clarence.", a: "What is It's a Wonderful Life?" },
+      { value: 800, q: "Ralphie wants a Red Ryder BB gun more than anything in this classic.", a: "What is A Christmas Story?" },
+      { value: 1000, q: "A boy rides a magical train to the North Pole on Christmas Eve.", a: "What is The Polar Express?" }
+    ]
+  },
+  {
+    name: "Sports",
+    clues: [
+      { value: 200, q: "This sport involves kicking a ball into a net and is popular worldwide.", a: "What is soccer (or football)?" },
+      { value: 400, q: "In baseball, this is the name for a hit that allows the batter to reach all bases.", a: "What is a home run?" },
+      { value: 600, q: "This winter sport is featured in the Olympics with downhill and slalom events.", a: "What is skiing?" },
+      { value: 800, q: "The Super Bowl is the championship game of this American sport.", a: "What is American football?" },
+      { value: 1000, q: "This family member is known for their impressive skills (or lack thereof) in this sport. [Customize!]", a: "Who is the family athlete?" }
+    ]
+  },
+  {
+    name: "Family Members",
+    clues: [
+      { value: 200, q: "This person is famous in the family for always being late to dinner.", a: "Who is [name]?" },
+      { value: 400, q: "The family member who makes the best cookies every Christmas.", a: "Who is the cookie queen/king?" },
+      { value: 600, q: "This relative has the most embarrassing childhood story involving a costume.", a: "Who is the costume disaster?" },
+      { value: 800, q: "The one who always knows the answers to trivia and rules the game nights.", a: "Who is the family genius?" },
+      { value: 1000, q: "This person has a secret talent no one expected until recently.", a: "Who is the surprise talent?" }
+    ]
+  },
+  {
+    name: "Holiday Traditions",
+    clues: [
+      { value: 200, q: "This is left out for Santa on Christmas Eve in many homes.", a: "What are cookies and milk?" },
+      { value: 400, q: "The tradition of opening one gift on Christmas Eve.", a: "What is the early present?" },
+      { value: 600, q: "This decorative plant is often hung and used for kissing.", a: "What is mistletoe?" },
+      { value: 800, q: "The family always watches this specific movie together every year. [Customize]", a: "What is [your movie]?" },
+      { value: 1000, q: "This unique family tradition involves matching pajamas and a big breakfast.", a: "What is the Christmas morning ritual?" }
+    ]
+  }
+];
+
+let teams = [
+  { name: "Team 1", score: 0 },
+  { name: "Team 2", score: 0 },
+  { name: "Team 3", score: 0 }
+];
+let currentClue = null;
+let usedClues = new Set();
+
+function init() {
+  renderScoreboard();
+  renderBoard();
+}
+
+function renderScoreboard() {
+  const sb = document.getElementById('scoreboard');
+  sb.innerHTML = '';
+  teams.forEach((team, i) => {
+    const div = document.createElement('div');
+    div.className = 'team';
+    div.innerHTML = `
+      <input type="text" value="${team.name}" onchange="teams[${i}].name = this.value">
+      <div class="score" id="score-${i}">$${team.score}</div>
+    `;
+    sb.appendChild(div);
+  });
+}
+
+function renderBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  // Categories row
+  categories.forEach(cat => {
+    const div = document.createElement('div');
+    div.className = 'category';
+    div.textContent = cat.name;
+    board.appendChild(div);
+  });
+  // Clues
+  for (let row = 0; row < 5; row++) {
+    categories.forEach((cat, col) => {
+      const clue = cat.clues[row];
+      const div = document.createElement('div');
+      div.className = 'clue';
+      div.textContent = '$' + clue.value;
+      div.dataset.col = col;
+      div.dataset.row = row;
+      if (usedClues.has(`${col}-${row}`)) div.classList.add('used');
+      div.onclick = () => openClue(col, row);
+      board.appendChild(div);
+    });
+  }
+}
+
+function openClue(col, row) {
+  const key = `${col}-${row}`;
+  if (usedClues.has(key)) return;
+  currentClue = { col, row, ...categories[col].clues[row] };
+  document.getElementById('modalCategory').textContent = categories[col].name;
+  document.getElementById('modalQuestion').textContent = currentClue.q;
+  document.getElementById('modalAnswer').textContent = currentClue.a;
+  document.getElementById('modalAnswer').classList.remove('show');
+  document.getElementById('awardSection').style.display = 'none';
+  document.getElementById('modal').classList.add('active');
+}
+
+function showAnswer() {
+  document.getElementById('modalAnswer').classList.add('show');
+}
+
+function awardPoints() {
+  const section = document.getElementById('awardSection');
+  const buttons = document.getElementById('teamButtons');
+  buttons.innerHTML = '';
+  teams.forEach((team, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = team.name;
+    btn.onclick = () => {
+      teams[i].score += currentClue.value;
+      document.getElementById(`score-${i}`).textContent = '$' + teams[i].score;
+      usedClues.add(`${currentClue.col}-${currentClue.row}`);
+      closeModal();
+      renderBoard();
+    };
+    buttons.appendChild(btn);
+  });
+  const subBtn = document.createElement('button');
+  subBtn.textContent = 'Wrong (-points)';
+  subBtn.onclick = () => {
+    usedClues.add(`${currentClue.col}-${currentClue.row}`);
+    closeModal();
+    renderBoard();
+  };
+  buttons.appendChild(subBtn);
+  section.style.display = 'block';
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('active');
+  currentClue = null;
+}
+
+function resetGame() {
+  if (confirm('Reset the entire game?')) {
+    teams.forEach(t => t.score = 0);
+    usedClues.clear();
+    renderScoreboard();
+    renderBoard();
+  }
+}
+
+function showQR() {
+  const url = window.location.href;
+  document.getElementById('gameUrl').textContent = url;
+  const qrDiv = document.getElementById('qrcode');
+  qrDiv.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(url)}" alt="QR Code">`;
+  document.getElementById('qrSection').style.display = 'block';
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+init();
+</script>
+</body>
+</html>
